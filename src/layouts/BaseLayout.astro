@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+interface Props {
+  title: string;
+  description?: string;
+  active?: string;
+}
+const { title, description = "Discover cozy, relaxing video games — farming sims, life sims, and calm adventures.", active = "" } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo">
+        <span class="logo-icon">🌿</span>
+        <span class="logo-text">Cozy Games</span>
+      </a>
+      <nav class="nav">
+        <a href="/" class={`nav-link ${active === 'directory' ? 'active' : ''}`}>Directory</a>
+        <a href="/best" class={`nav-link ${active === 'best' ? 'active' : ''}`}>Best of 2026</a>
+        <a href="/articles" class={`nav-link ${active === 'articles' ? 'active' : ''}`}>Articles</a>
+      </nav>
+    </div>
+  </header>
+  <slot />
+  <footer class="site-footer">
+    <div class="container">
+      <p>Cozy Games · Calm discovery for relaxing games</p>
+      <p class="disclosure">
+        Some links on this site are affiliate links. We may earn a small commission if you make a purchase, at no extra cost to you.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Articles — Cozy Games" active="articles">
+  <section class="page-hero">
+    <div class="container">
+      <h1>Articles & Guides</h1>
+      <p>Thoughts and practical notes on cozy gaming</p>
+    </div>
+  </section>
+  <main class="container">
+    <div class="articles-list">
+      <article class="article-card">
+        <div class="article-meta">Featured · Rankings</div>
+        <h2><a href="/best">Best Cozy Games of 2026</a></h2>
+        <p>Our clear, ranked list of the best cozy games right now.</p>
+        <a href="/best" class="read-more">Read the full list →</a>
+      </article>
+      <article class="article-card">
+        <div class="article-meta">December 2026 · Niche</div>
+        <h2>Why Cozy Games Keep Growing</h2>
+        <p>Steam “cozy” tagged releases have surged. Here’s what’s driving the boom.</p>
+      </article>
+      <article class="article-card">
+        <div class="article-meta">December 2026 · Recommendations</div>
+        <h2>A Cozy Starter Pack</h2>
+        <p>Five approachable games that show the range of cozy experiences.</p>
+      </article>
+    </div>
+  </main>
+</BaseLayout>

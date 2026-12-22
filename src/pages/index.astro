@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { games, allTags } from '../data/games';
+---
+<BaseLayout title="Cozy Games — Relaxing Video Games Directory" active="directory">
+  <section class="hero">
+    <div class="container">
+      <h1>Find your next calm game</h1>
+      <p class="hero-sub">A lean directory of cozy, low-stress video games — farming, decorating, gentle stories, and pure relaxation.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <section class="controls">
+      <div class="search-box">
+        <input type="search" id="search" placeholder="Search games..." aria-label="Search games" />
+      </div>
+      <div class="filters" id="filters">
+        {allTags.map(tag => (
+          <button class="filter-btn" data-tag={tag}>{tag}</button>
+        ))}
+      </div>
+      <div class="sort-row">
+        <label for="sort">Sort by:</label>
+        <select id="sort">
+          <option value="name">Name</option>
+          <option value="year-desc">Newest</option>
+          <option value="year-asc">Oldest</option>
+        </select>
+        <span class="result-count" id="count">{games.length} games</span>
+      </div>
+    </section>
+
+    <section class="grid" id="grid">
+      {games.map(g => (
+        <article class="card" data-name={g.name.toLowerCase()} data-desc={g.desc.toLowerCase()} data-tags={g.tags.join(',')} data-year={g.year}>
+          <div class="card-header">
+            <h2 class="card-title">{g.name}</h2>
+            <div class="card-year">{g.year}</div>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">{g.desc}</p>
+            <div class="card-tags">
+              {g.tags.map(t => <span class="tag">{t}</span>)}
+            </div>
+            <div class="platforms">{g.platforms}</div>
+          </div>
+          <div class="card-footer">
+            <a class="btn btn-primary" href={g.affiliate || g.store} target="_blank" rel="noopener">Store</a>
+            <a class="btn btn-ghost" href={g.link} target="_blank" rel="noopener">Site</a>
+          </div>
+        </article>
+      ))}
+    </section>
+    <section class="empty" id="empty" hidden>
+      <p>No games match your filters. Try clearing search or tags.</p>
+    </section>
+  </main>
+
+  <section class="about">
+    <div class="container">
+      <h2>About this site</h2>
+      <p>Cozy games focus on low pressure, comforting gameplay — farming sims, life sims, gentle puzzles, and peaceful exploration.</p>
+    </div>
+  </section>
+
+  <script>
+    const grid = document.getElementById('grid')!;
+    const empty = document.getElementById('empty')!;
+    const searchInput = document.getElementById('search') as HTMLInputElement;
+    const filtersEl = document.getElementById('filters')!;
+    const sortSelect = document.getElementById('sort') as HTMLSelectElement;
+    const countEl = document.getElementById('count')!;
+    const cards = Array.from(grid.querySelectorAll('.card')) as HTMLElement[];
+    let activeTags = new Set<string>();
+    let searchTerm = '';
+    let sortBy = 'name';
+    function render() {
+      let visible = cards.filter(card => {
+        const name = card.dataset.name || '';
+        const desc = card.dataset.desc || '';
+        const tags = (card.dataset.tags || '').split(',');
+        const matchesSearch = !searchTerm || name.includes(searchTerm) || desc.includes(searchTerm) || tags.some(t => t.toLowerCase().includes(searchTerm));
+        const matchesTags = activeTags.size === 0 || [...activeTags].every(t => tags.includes(t));
+        return matchesSearch && matchesTags;
+      });
+      visible.sort((a, b) => {
+        if (sortBy === 'name') return (a.dataset.name || '').localeCompare(b.dataset.name || '');
+        if (sortBy === 'year-desc') return Number(b.dataset.year) - Number(a.dataset.year);
+        if (sortBy === 'year-asc') return Number(a.dataset.year) - Number(b.dataset.year);
+        return 0;
+      });
+      cards.forEach(c => c.style.display = 'none');
+      visible.forEach(c => { c.style.display = ''; grid.appendChild(c); });
+      countEl.textContent = `${visible.length} game${visible.length !== 1 ? 's' : ''}`;
+      empty.hidden = visible.length > 0;
+    }
+    filtersEl.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest('.filter-btn') as HTMLElement | null;
+      if (!btn) return;
+      const tag = btn.dataset.tag!;
+      if (activeTags.has(tag)) { activeTags.delete(tag); btn.classList.remove('active'); }
+      else { activeTags.add(tag); btn.classList.add('active'); }
+      render();
+    });
+    searchInput.addEventListener('input', () => { searchTerm = searchInput.value.trim().toLowerCase(); render(); });
+    sortSelect.addEventListener('change', () => { sortBy = sortSelect.value; render(); });
+  </script>
+</BaseLayout>
